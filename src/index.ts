@@ -166,29 +166,31 @@ async function formatCharacterInfo(api: MapleStoryApi, ocid: string, characterNa
   const encoded = encodeURIComponent(characterName);
 
   const statLines = [
-    `🌟 战斗力: ${formatNumber(stats['戰鬥力'] || '0')}`,
-    `⚔️ 物攻 / 魔攻: ${stats['攻擊力'] || '0'} / ${stats['魔法攻擊力'] || '0'}`,
-    // `🔮 魔攻: ${stats['魔法攻擊力'] || '0'}`,
-    `🎯 最终伤害: ${stats['最終傷害'] || '0'}%`,
-    `🧨 暴击伤害: ${stats['爆擊傷害'] || '0'}%`,
-    `👹 BOSS伤害: ${stats['BOSS怪物傷害'] || '0'}%`,
-    `👾 一般伤害: ${stats['一般怪物傷害'] || '0'}%`,
-    `💥 伤害: ${stats['傷害'] || '0'}%`,
-    `🛡️ 无视防御: ${stats['無視防禦率'] || '0'}%`,
-    `⭐ 星力: ${stats['星力'] || '0'}`,
-    `🌀 神秘力量(ARC): ${stats['神秘力量'] || '0'}`,
-    `✨ 真实力量(AUT): ${stats['真實之力'] || '0'}`,
-    `📦 道具掉落率: ${stats['道具掉落率'] || '0'}%`,
-    `💰 枫币获得量: ${stats['楓幣獲得量'] || '0'}%`,
-    `⏱️ 冷卻减少(秒): ${stats['冷卻時間減少(秒)'] || '0'}秒`,
+    `战斗力: ${formatNumber(stats['戰鬥力'] || '0')}`, //🌟 
+    `物攻 / 魔攻: ${stats['攻擊力'] || '0'} / ${stats['魔法攻擊力'] || '0'}`, //⚔️ 
+    // `魔攻: ${stats['魔法攻擊力'] || '0'}`, //🔮 
+    `最终伤害: ${stats['最終傷害'] || '0'}%`, //🎯 
+    `暴击伤害: ${stats['爆擊傷害'] || '0'}%`, //🧨 
+    `BOSS伤害: ${stats['BOSS怪物傷害'] || '0'}%`, //👹 
+    `一般伤害: ${stats['一般怪物傷害'] || '0'}%`, //👾 
+    `伤害: ${stats['傷害'] || '0'}%`, //💥 
+    `无视防御: ${stats['無視防禦率'] || '0'}%`, //🛡️ 
+    `星力: ${stats['星力'] || '0'}`, //⭐ 
+    `神秘力量(ARC): ${stats['神秘力量'] || '0'}`, //🌀 
+    `真实力量(AUT): ${stats['真實之力'] || '0'}`, //✨ 
+    `道具掉落率: ${stats['道具掉落率'] || '0'}%`, //📦 
+    `枫币获得量: ${stats['楓幣獲得量'] || '0'}%`, //💰 
+    `冷卻减少(秒): ${stats['冷卻時間減少(秒)'] || '0'}秒`, //⏱️ 
   ].join('\n');
 
   return (
     `${basic.characterName} (${basic.worldName}@${basic.characterGuildName || '无公会'})\n` +
     `${basic.characterClass} | Lv.${basic.characterLevel} (${basic.characterExpRate}%)\n` +
-    `\n建立日期: ${createDate}` +
-    `\n\n详细属性:\n${statLines}\n\n` +
-    `更多详细信息: \nhttps://maplescouter.com/info?name=${encoded}`
+    `建立日期: ${createDate}\n` +
+    `\n详细属性:\n${statLines}\n` +
+    `更多详细信息: \nhttps://maplescouter.com/info?name=${encoded}` +
+    `\n\nOCID(角色ID): ${ocid}` +
+    `\n(↑即使改名，OCID也不会变，可通过%ocid ocid 查询当前信息)`
   );
 }
 
@@ -196,7 +198,10 @@ async function formatCharacterInfo(api: MapleStoryApi, ocid: string, characterNa
 export function apply(ctx: Context, config: Config) {
   if (!config.enabled) return;
 
-  const isAdmin = (session: Session) => config.admins.includes(session.userId);
+    const isAdmin = (session: Session) => {
+    if (!session.userId) return false;
+    return config.admins.includes(session.userId);
+  };
 
   // 🔴【重要改动 2】：重构数据路径逻辑 —— 明确分离“目录”和“文件名”
   const DATA_DIR = resolve(
@@ -246,14 +251,17 @@ export function apply(ctx: Context, config: Config) {
   };
 
   // 白名单判断逻辑（保持不变）
-  function canUse(session: Session, item: { useGlobalwlist?: boolean; selfWhitelist?: string[] }): boolean {
-    if (!session.guildId) return true;
+    // 白名单判断逻辑（保持不变）
+  function canUse(session: Session | undefined, item: { useGlobalwlist?: boolean; selfWhitelist?: string[] }): boolean {
+    if (!session || !session.guildId) return true;
     if (item.useGlobalwlist !== false) {
-      return !config.whitelistMode || config.whitelist.includes(session.channelId);
+      // 🔴 修复：添加非空断言 '!'，因为 session.channelId 可能是 undefined
+      return !config.whitelistMode || config.whitelist.includes(session.channelId!);
     }
     const self = item.selfWhitelist || [];
     if (self.length === 0) return true;
-    return self.includes(session.channelId);
+    // 🔴 修复：添加非空断言 '!'
+    return self.includes(session.channelId!);
   }
 
   // ========== 其余功能逻辑保持不变 ==========
@@ -275,7 +283,7 @@ export function apply(ctx: Context, config: Config) {
     ctx.on('message', async (session: Session) => {
       for (const kw of config.Key.keywords) {
         if (!canUse(session, kw)) continue;
-        if (new RegExp(kw.listening, 'i').test(session.content)) {
+        if (new RegExp(kw.listening, 'i').test(session.content ?? '')) {
           await session.send(kw.reply);
           break;
         }
@@ -283,20 +291,23 @@ export function apply(ctx: Context, config: Config) {
     });
   }
 
-  ctx.command('listweb').action(async ({ session }) => {
-    if (!isAdmin(session)) return '';
+    ctx.command('listweb').action(async ({ session }) => {
+    // 🔴 修复：增加 session 非空判断
+    if (!session || !isAdmin(session)) return '';
     if (!config.URL.Lists.length) return '暂无或忘了（';
     return '=== 指令 ===\n' + config.URL.Lists.map(i => `【${i.name}】\n${i.websites.join('\n')}`).join('\n');
   });
 
   ctx.command('listkey').action(async ({ session }) => {
-    if (!isAdmin(session)) return '';
+    // 🔴 修复：增加 session 非空判断
+    if (!session || !isAdmin(session)) return '';
     if (!config.Key.keywords.length) return 'None';
     return '=== 监听 ===\n' + config.Key.keywords.map(k => `监听：${k.listening} → 回复：${k.reply}`).join('\n');
   });
 
   ctx.command('listall').action(async ({ session }) => {
-    if (!isAdmin(session)) return '';
+    // 🔴 修复：增加 session 非空判断
+    if (!session || !isAdmin(session)) return '';
     let msg = '=== 当前网页查询指令 ===\n';
     if (!config.URL.Lists.length) msg += '（暂无）\n';
     else config.URL.Lists.forEach(i => { msg += `【${i.name}】\n${i.websites.join('\n')}\n`; });
@@ -326,12 +337,37 @@ export function apply(ctx: Context, config: Config) {
       }
     });
 
-  ctx.command('%绑定 <gameId:string>', '绑定QQ号与角色名')
+  ctx.command('%ocid <ocid:string>', '通过OCID(角色ID)直接查询TMS角色信息')
+  .alias('%OCID')
+  .action(async ({ session }, ocid) => {
+    if (!canUse(session, config.ms)) return '';
+    if (!ocid) return '需提供OCID，用法: %ocid ocid';
+    if (!/^[0-9a-f]{32}$/.test(ocid)) {
+      return 'OCID格式不正确（应为字母+数字的组合）';
+    }
+    try {
+      const basic = await api.getCharacterBasic(ocid);
+      if (!basic?.characterName) return '查询失败，请检查OCID';
+      return await formatCharacterInfo(api, ocid, basic.characterName);
+    } catch (err: any) {
+      if (err.constructor.name === 'MapleStoryApiError') {
+        return `查询失败，请检查OCID`;
+      }
+      return `查询失败，请稍后再试或联系开发者(布丁@2482457432 )`;
+    }
+  });
+
+    ctx.command('%绑定 <gameId:string>', '绑定QQ号与角色名')
     .alias('%綁定')
     .action(async ({ session }, gameId) => {
+      // 🔴 修复：增加 session 和 userId 的非空判断
+      if (!session || !session.userId) return ''; 
+      
       if (!gameId) return '请提供角色名，用法: %绑定 角色名';
-      const qqId = session.userId;
+      
+      const qqId = session.userId; // 此时 TypeScript 知道 qqId 一定是 string
       const currentGameId = getBoundGameId(qqId);
+      
       if (currentGameId) {
         return `你的QQ号${qqId} 已与ID ${currentGameId} 绑定，如需换绑，先使用"%解绑"后再次绑定。`;
       }
@@ -339,8 +375,11 @@ export function apply(ctx: Context, config: Config) {
       return `已成功将你的QQ号 ${qqId} 与ID ${gameId} 绑定`;
     });
 
-  ctx.command('%我的信息', '查询绑定的游戏角色信息')
+    ctx.command('%我的信息', '查询绑定的游戏角色信息')
     .action(async ({ session }) => {
+      // 🔴 修复：增加 session 非空判断
+      if (!session || !session.userId) return '无法获取用户ID'; 
+      
       const qqId = session.userId;
       const boundGameId = getBoundGameId(qqId);
       if (!boundGameId) {
@@ -462,13 +501,16 @@ export function apply(ctx: Context, config: Config) {
     return lines.trimEnd();
   }
 
-  ctx.command('%我的经验', '查看绑定角色最近7天经验变化')
+    ctx.command('%我的经验', '查看绑定角色最近7天经验变化')
     .alias('%我的經驗')
     .action(async ({ session }) => {
-      const qqId = session.userId;
+      // 🔴 修复：确保 userId 存在，并使用非空断言或提前返回
+      if (!session || !session.userId) return '无法获取用户ID'; 
+      
+      const qqId = session.userId; // 此时 TypeScript 应该能推断出 string，若不行则用 session.userId!
       const boundGameId = getBoundGameId(qqId);
       if (!boundGameId) {
-        return '你尚未绑定角色名，使用 %绑定 角色名 指令进行绑定';
+        return '你尚未绑定角色名，使用 "%绑定 角色名" 指令进行绑定\n(复制引号里的内容但不包括引号，把 角色名 替换成你的角色名即可完成绑定)';
       }
       if (!canUse(session, config.ms)) return '';
       if (!config.apiKey) {
@@ -539,8 +581,12 @@ export function apply(ctx: Context, config: Config) {
   ctx.command('%解绑', '解绑QQ号与角色名的绑定')
     .alias('%解綁')
     .action(async ({ session }) => {
-      const qqId = session.userId;
+      // 🔴 修复：增加 session 非空判断
+      if (!session || !session.userId) return '无法获取用户ID'; 
+      
+      const qqId = session.userId; // 此时 TypeScript 知道 qqId 一定是 string
       const boundGameId = getBoundGameId(qqId);
+      
       if (!boundGameId) {
         return '你尚未绑定角色名，无需解绑';
       }
