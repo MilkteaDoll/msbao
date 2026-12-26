@@ -11,7 +11,7 @@ async function queryByName(api: MapleService, name: string) {
     if (!ocid) return '查询失败，请检查角色名';
     return formatCharacterInfo(await api.getCharacterInfo(ocid), name);
   } catch (err) {
-    if (err.constructor.name === 'MapleStoryApiError') {
+    if (err instanceof Error && err.constructor.name === 'MapleStoryApiError') {
       return `查询失败，请检查角色名`;
     }
     return `查询失败，请稍后再试或联系开发者(布丁@2482457432 )`;
@@ -40,7 +40,7 @@ export function registerCharacterCommands(ctx: Context, config: Config, api: Map
         if (!basic?.characterName) return '查询失败，请检查OCID';
         return formatCharacterInfo(await api.getCharacterInfo(ocid), basic.characterName);
       } catch (err) {
-        if (err.constructor.name === 'MapleStoryApiError') {
+        if (err instanceof Error && err.constructor.name === 'MapleStoryApiError') {
           return `查询失败，请检查OCID`;
         }
         return `查询失败，请稍后再试或联系开发者(布丁@2482457432 )`;

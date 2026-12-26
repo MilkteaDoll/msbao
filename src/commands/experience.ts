@@ -15,8 +15,10 @@ async function queryExperience(api: MapleService, config: Config, name: string) 
     const result = await analyzeExpTrend(api, ocid, config.ms.queryInterval ?? 100);
     return withRandomImage(formatExperienceTrend(result), config.ms.images);
   } catch (err) {
-    if (err.message === '网络错误（') return '网络错误（';
-    if (err.constructor.name === 'MapleStoryApiError') return '查询失败，请检查角色名';
+    if (err instanceof Error) {
+      if (err.message === '网络错误（') return '网络错误（';
+      if (err.constructor.name === 'MapleStoryApiError') return '查询失败，请检查角色名';
+    }
     return '查询失败，请稍后再试或联系开发者(布丁@2482457432 )';
   }
 }
