@@ -16,6 +16,12 @@ export class MapleService {
     return date ? this.api.getCharacterBasic(ocid, date) : this.api.getCharacterBasic(ocid);
   }
 
+  async getEquipment(ocid: string) {
+    const basic = await this.api.getCharacterBasic(ocid);
+    const equipment = await this.api.getCharacterItemEquipment(ocid);
+    return { basic, equipment };
+  }
+
   async getCharacterInfo(ocid: string) {
     const basic = await this.api.getCharacterBasic(ocid);
     const stat = await this.api.getCharacterStat(ocid);

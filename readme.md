@@ -12,6 +12,12 @@
 # 主要功能为“%查岗”与“%查询”指令
 - 指令“%查询 ID”查询TMS角色信息
 - 指令“%查岗 ID”查看角色最近7天经验变化
+- `ms.equipmentEnabled` 默认开启。关闭后，群聊和私聊中的装备查询指令及繁体别名均停用。
+- `ms.equipmentWhitelistMode` 默认沿用角色查询设置（`inherit`），也可选择全局白名单（`global`）或独立白名单（`independent`）。独立模式下仅允许 `ms.equipmentWhitelist` 中的群使用，留空时仅限私聊。
+- `%装备 角色名`（别名 `%裝備`）生成当前穿戴装备的汇总图。需要 Nexon API 密钥和支持繁体中文的字体。优先使用 Koishi Puppeteer 服务，也可以通过 `chromePath` 指定本机 Chrome 或 Chromium 可执行文件。
+- `%我的装备`（别名 `%我的裝備`）查询已绑定角色的装备汇总图，首次使用前请执行 `%绑定 角色名`。
+- 装备图按时间标注生成日期及当前预设。默认使用 1200px JPEG，可通过 `ms.equipmentFormat` 改为 WebP。每个插件实例串行生成，最多两项等候，同角色共用结果。完整图在内存中复用 5 分钟（最多 12 张），独立浏览器空闲 2 分钟自动关闭。
+- 图标按 URL 自动下载到 `ms.dataPath` 下的 `cache/icons`，清空后下次查询会重新下载。Docker 部署可挂载该数据目录以跨容器重建保留缓存和绑定。
 ---
 # whitelistMode
 - 是否开启白名单模式（开启后仅白名单群生效）
