@@ -15,6 +15,8 @@ export interface Config {
     images?: string[];
     dataPath?: string;
     equipmentEnabled?: boolean;
+    equipmentWhitelistMode?: 'inherit' | 'global' | 'independent';
+    equipmentWhitelist?: string[];
     equipmentFormat?: 'jpeg' | 'webp';
   };
 
@@ -76,6 +78,13 @@ export const Config: Schema<Config> = Schema.object({
     selfWhitelist: Schema.array(Schema.string()).role('table').default([]).description('独立白名单'),
     queryInterval: Schema.number().default(100).description('查询间隔（毫秒）'),
     equipmentEnabled: Schema.boolean().default(true).description('启用装备查询（%装备、%我的装备及繁体别名）'),
+    equipmentWhitelistMode: Schema.union([
+      Schema.const('inherit').description('沿用角色查询的白名单设置'),
+      Schema.const('global').description('套用全局白名单'),
+      Schema.const('independent').description('使用装备独立白名单'),
+    ]).role('radio').default('inherit').description('装备查询白名单模式'),
+    equipmentWhitelist: Schema.array(Schema.string().description('允许查询装备的群号'))
+      .role('table').default([]).description('装备独立白名单（独立模式下留空则禁止所有群，私聊可用）'),
     equipmentFormat: Schema.union(['jpeg', 'webp']).default('jpeg').description('装备图格式，确认适配器支持 WebP 后可切换以减小文件体积'),
     images: Schema.array(Schema.string()).role('table').default(['image.png']).description('随消息一起发出的图片文件名（放在插件根目录，可带子目录）'),
     dataPath: Schema.string()

@@ -2,7 +2,7 @@ import { h, type Context } from 'koishi';
 import type { Config } from '../config';
 import type { BindingService } from '../services/bindings';
 import type { MapleService } from '../services/maple';
-import { canUse } from '../utils/permission';
+import { canUseEquipment } from '../utils/permission';
 import { createEquipmentRenderer } from '../renderers/equipment';
 import { groupEquipment } from '../services/equipment';
 
@@ -77,7 +77,7 @@ export function registerEquipmentCommand(
   ctx.command('%装备 <name:string>', '查看角色当前穿戴的装备汇总图')
     .alias('%裝備')
     .action(({ session }, name) => {
-      if (!canUse(session, config, config.ms)) return '';
+      if (!canUseEquipment(session, config)) return '';
       if (!name) return '请提供角色名，用法: %装备 角色名';
       return queryEquipment(name);
     });
@@ -85,7 +85,7 @@ export function registerEquipmentCommand(
   ctx.command('%我的装备', '查看绑定角色的装备汇总图')
     .alias('%我的裝備')
     .action(({ session }) => {
-      if (!canUse(session, config, config.ms)) return '';
+      if (!canUseEquipment(session, config)) return '';
       if (!session?.userId) return '无法获取用户ID';
       const name = bindings.get(session.userId);
       if (!name) return '你尚未绑定角色名，请先使用 %绑定 角色名';
