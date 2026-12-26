@@ -14,6 +14,7 @@ export interface Config {
     queryInterval?: number;
     images?: string[];
     dataPath?: string;
+    equipmentFormat?: 'jpeg' | 'webp';
   };
 
   URL: {
@@ -73,6 +74,7 @@ export const Config: Schema<Config> = Schema.object({
     useGlobalwlist: Schema.boolean().default(true).description('是否套用全局白名单'),
     selfWhitelist: Schema.array(Schema.string()).role('table').default([]).description('独立白名单'),
     queryInterval: Schema.number().default(100).description('查询间隔（毫秒）'),
+    equipmentFormat: Schema.union(['jpeg', 'webp']).default('jpeg').description('装备图格式，确认适配器支持 WebP 后可切换以减小文件体积'),
     images: Schema.array(Schema.string()).role('table').default(['image.png']).description('随消息一起发出的图片文件名（放在插件根目录，可带子目录）'),
     dataPath: Schema.string()
       .description('数据存储目录（留空则使用默认目录）')

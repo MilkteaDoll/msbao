@@ -83,7 +83,11 @@ function card(item: Equipment, images: Map<string, string>) {
   </article>`;
 }
 
-export function equipmentPage(basic: CharacterBasicDto, sections: EquipmentSection[], images: Map<string, string>) {
+export function equipmentPage(
+  basic: CharacterBasicDto, sections: EquipmentSection[], images: Map<string, string>, preset: number | null,
+) {
+  const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date());
+  const presetLabel = preset && [1, 2, 3].includes(preset) ? '裝備預設 ' + preset : '預設未知';
   const groups = sections.map(section => `<section>
     <h2>${section.title}</h2>
     ${section.rows.map(row => `<div class="row">${row.map(item => card(item, images)).join('')}</div>`).join('')}
@@ -94,6 +98,7 @@ export function equipmentPage(basic: CharacterBasicDto, sections: EquipmentSecti
         <div class="portrait">${icon(basic.characterImage, images)}</div>
         <div><h1>${escapeHtml(basic.characterName)} <span>Lv.${Number(basic.characterLevel)} · ${escapeHtml(basic.characterClass)}</span></h1>
           <p>${escapeHtml(basic.worldName)}　/　${escapeHtml(basic.characterGuildName || '無公會')}</p></div>
+        <aside><b>${presetLabel}</b><p>生成日期　${date}</p></aside>
       </div>
       ${groups}
     </main></body></html>`;
