@@ -28,5 +28,7 @@ export function apply(ctx: Context, config: Config) {
   registerMyInfoCommand(ctx, config, maple, bindings);
   registerExperienceCommands(ctx, config, maple, bindings);
   registerUnbindCommand(ctx, bindings);
-  registerEquipmentCommand(ctx, config, maple, bindings);
+  if (config.ms.equipmentEnabled !== false) {
+    registerEquipmentCommand(ctx, config, maple, bindings);
+  }
 }
