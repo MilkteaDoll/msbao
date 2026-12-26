@@ -1,25 +1,55 @@
-name: Release
+name: Publish to npm
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish-msbao
+  cancel-in-progress: false
 
 jobs:
-  release:
+  publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          registry-url: https://registry.npmjs.org
-          cache: yarn
+          node-version: 24
 
-      - run: yarn install --immutable
-      - run: yarn build
+      - name: Check npm version
+        id: version
+        run: |
+          latest=$(npm view koishi-plugin-msbao dist-tags.latest)
+          local_version=$(node -p "require('./package.json').version")
+          echo "npm latest: $latest, local: $local_version"
+          if [[ ! "$local_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || -z "$latest" ]]; then
+            exit 1
+          fi
+          if [[ "$local_version" != "$latest" && "$(printf '%s\n' "$latest" "$local_version" | sort -V | tail -1)" == "$local_version" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Build and verify plugin
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          node -e "require('./lib/index.js')"
+          npm pack --dry-run
+
+      - name: Publish using npm trusted publishing
+        if: steps.version.outputs.publish == 'true'
+        run: npm publish --access public
