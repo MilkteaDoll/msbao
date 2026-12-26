@@ -53,7 +53,9 @@ function stars(count: number) {
   for (let i = 0; i < groups.length; i += 3) {
     rows.push(groups.slice(i, i + 3).join(' '));
   }
-  return `<div class="stars">${rows.join('<br>')}</div>`;
+  const text = rows.join('<br>');
+  if (count < 23) return `<div class="stars">${text}</div>`;
+  return `<div class="stars radiant"><i></i>${text}<i></i></div>`;
 }
 
 function icon(url: string, images: Map<string, string>) {
@@ -82,8 +84,6 @@ function card(item: Equipment, images: Map<string, string>) {
 }
 
 export function equipmentPage(basic: CharacterBasicDto, sections: EquipmentSection[], images: Map<string, string>) {
-  const items = sections.flatMap(section => section.rows.flat());
-  const totalStars = items.reduce((sum, item) => sum + Number(item.starforce || 0), 0);
   const groups = sections.map(section => `<section>
     <h2>${section.title}</h2>
     ${section.rows.map(row => `<div class="row">${row.map(item => card(item, images)).join('')}</div>`).join('')}
@@ -94,9 +94,6 @@ export function equipmentPage(basic: CharacterBasicDto, sections: EquipmentSecti
         <div class="portrait">${icon(basic.characterImage, images)}</div>
         <div><h1>${escapeHtml(basic.characterName)} <span>Lv.${Number(basic.characterLevel)} · ${escapeHtml(basic.characterClass)}</span></h1>
           <p>${escapeHtml(basic.worldName)}　/　${escapeHtml(basic.characterGuildName || '無公會')}</p></div>
-        <aside><b>${items.length} 件裝備　★ ${totalStars}</b>
-          <p><span class="flame">星火</span>　<span class="scroll">卷軸</span>　<span class="star">星力</span>${items.some(i => i.itemExceptionalOption?.exceptionalUpgrade) ? '　<span class="extra">卓越</span>' : ''}</p>
-        </aside>
       </div>
       ${groups}
     </main></body></html>`;
