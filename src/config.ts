@@ -7,6 +7,7 @@ export interface Config {
   admins: string[];
 
   apiKey: string;
+  chromePath?: string;
   ms: {
     useGlobalwlist: boolean;
     selfWhitelist: string[];
@@ -67,6 +68,7 @@ export const Config: Schema<Config> = Schema.object({
   }),
 
   apiKey: Schema.string().description('Nexon-API 密钥').default(''),
+  chromePath: Schema.string().description('装备图使用的 Chrome 或 Chromium 可执行文件路径，留空自动查找。优先使用 Koishi Puppeteer 服务。'),
   ms: Schema.object({
     useGlobalwlist: Schema.boolean().default(true).description('是否套用全局白名单'),
     selfWhitelist: Schema.array(Schema.string()).role('table').default([]).description('独立白名单'),

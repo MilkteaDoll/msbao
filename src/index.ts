@@ -8,8 +8,10 @@ import { registerAdminCommands } from './commands/admin';
 import { registerBindCommand, registerUnbindCommand } from './commands/binding';
 import { registerCharacterCommands, registerMyInfoCommand } from './commands/character';
 import { registerExperienceCommands } from './commands/experience';
+import { registerEquipmentCommand } from './commands/equipment';
 
 export const name = 'msbao';
+export const inject = { optional: ['puppeteer'] };
 export { Config };
 
 export function apply(ctx: Context, config: Config) {
@@ -26,4 +28,5 @@ export function apply(ctx: Context, config: Config) {
   registerMyInfoCommand(ctx, config, maple, bindings);
   registerExperienceCommands(ctx, config, maple, bindings);
   registerUnbindCommand(ctx, bindings);
+  registerEquipmentCommand(ctx, config, maple);
 }
