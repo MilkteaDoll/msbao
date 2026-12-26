@@ -13,7 +13,7 @@ export function groupEquipment(items: Equipment[]): EquipmentSection[] {
     return keys.map(key => slots.get(key)).filter((item): item is Equipment => !!item);
   }
 
-  const armor = pick('帽子', '上衣', '套服', '褲子', '下衣', '肩膀裝飾', '手套', '披風', '鞋子');
+  const armor = pick('帽子', '上衣', '套服', '褲/裙', '褲子', '下衣', '肩膀裝飾', '手套', '披風', '鞋子');
   const rings = pick('戒指1', '戒指2', '戒指3', '戒指4');
   const paired = rings.find(item => ['規範戒指', '永續戒指'].includes(item.itemName));
   const special = pick('輔助特殊技能戒指');
