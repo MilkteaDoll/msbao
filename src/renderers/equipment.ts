@@ -91,7 +91,7 @@ export function createEquipmentRenderer(ctx: Context, config: Config) {
         'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
         '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
       ].find(path => existsSync(path));
-      if (!executablePath) throw new Error('请启用 Koishi Puppeteer 服务或配置 chromePath');
+      if (!executablePath) throw new Error('请启用 Puppeteer 服务或配置 chromePath');
       browser = await puppeteer.launch({ executablePath, headless: true });
       if (disposed) {
         await closeBrowser();
@@ -101,12 +101,12 @@ export function createEquipmentRenderer(ctx: Context, config: Config) {
     return browser.newPage();
   }
 
-  return async (basic: CharacterBasicDto, sections: EquipmentSection[], preset: number | null) => {
+  return async (basic: CharacterBasicDto, sections: EquipmentSection[], preset: number | null, totalStars?: number, inactive = false) => {
     const items = sections.flatMap(section => section.rows.flat());
     const urls = [basic.characterImage, ...items.map(item => item.itemIcon)];
     const images = await loadImages(urls, directory);
     if (disposed) throw new Error('装备查询已停止');
-    const html = equipmentPage(basic, sections, images, preset);
+    const html = equipmentPage(basic, sections, images, preset, totalStars, inactive);
     try {
       const data = await screenshot(await openPage(), html, config.ms.equipmentFormat ?? 'jpeg');
       return { data, complete: urls.every(url => images.has(url)) };

@@ -84,7 +84,7 @@ function card(item: Equipment, images: Map<string, string>) {
 }
 
 export function equipmentPage(
-  basic: CharacterBasicDto, sections: EquipmentSection[], images: Map<string, string>, preset: number | null,
+  basic: CharacterBasicDto, sections: EquipmentSection[], images: Map<string, string>, preset: number | null, totalStars?: number, inactive = false,
 ) {
   const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date());
   const presetLabel = preset && [1, 2, 3].includes(preset) ? '裝備預設 ' + preset : '預設未知';
@@ -98,8 +98,10 @@ export function equipmentPage(
         <div class="portrait">${icon(basic.characterImage, images)}</div>
         <div><h1>${escapeHtml(basic.characterName)} <span>Lv.${Number(basic.characterLevel)} · ${escapeHtml(basic.characterClass)}</span></h1>
           <p>${escapeHtml(basic.worldName)}　/　${escapeHtml(basic.characterGuildName || '無公會')}</p></div>
-        <aside><b>${presetLabel}</b><p>生成日期　${date}</p></aside>
+        <aside>${totalStars === undefined ? '' : '<strong class="best">👑 最強裝備</strong>'}
+          <b>${presetLabel}${totalStars === undefined ? '' : ' · ' + totalStars + ' 星'}</b><p>生成日期　${date}</p></aside>
       </div>
+      ${inactive ? '<p class="preset-notice">正在查看非生效中的預設，僅供參考。</p>' : ''}
       ${groups}
     </main></body></html>`;
 }
