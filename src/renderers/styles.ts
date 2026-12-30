@@ -27,6 +27,8 @@ img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated
 h1 { font-size: 48px; }
 aside { margin-left: auto; text-align: right; font-size: 28px; color: #a7dfff; }
 aside p { font-size: 22px; }
+aside .best { display: block; color: #ffdc76; margin-bottom: 6px; }
+.preset-notice { margin: 16px 0 0; text-align: center; color: #ffdc76; font-size: 26px; }
 h1 span { font-size: 27px; color: #a7dfff; padding-left: 16px; }
 p { color: #d4e4f5; margin-top: 6px; font-size: 24px; }
 h2 { display: flex; align-items: center; gap: 14px; margin: 28px 0 16px; font-size: 29px; }
